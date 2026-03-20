@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Linux.do GitHub Sync Settings</title>
+    <link rel="stylesheet" href="./style.css" />
+  </head>
+  <body>
+    <main class="settings-shell">
+      <section class="settings-card">
+        <h1>Linux.do GitHub Sync</h1>
+        <p class="lead">配置 GitHub 仓库、分支和高保真页面地址。</p>
+        <form id="settings-form" class="settings-form">
+          <label>
+            <span>GitHub Token</span>
+            <input id="token" name="token" type="password" autocomplete="off" />
+          </label>
+          <label>
+            <span>Repository Owner</span>
+            <input id="owner" name="owner" type="text" autocomplete="off" />
+          </label>
+          <label>
+            <span>Repository Name</span>
+            <input id="repo" name="repo" type="text" autocomplete="off" />
+          </label>
+          <label>
+            <span>Branch</span>
+            <input id="branch" name="branch" type="text" autocomplete="off" />
+          </label>
+          <label>
+            <span>Root Directory</span>
+            <input id="rootDir" name="rootDir" type="text" autocomplete="off" />
+          </label>
+          <label>
+            <span>GitHub Pages Base URL</span>
+            <input id="pagesBaseUrl" name="pagesBaseUrl" type="url" autocomplete="off" />
+          </label>
+          <label class="checkbox-row">
+            <input id="enableHtmlSnapshot" name="enableHtmlSnapshot" type="checkbox" />
+            <span>生成高保真 HTML 快照</span>
+          </label>
+          <div class="actions">
+            <button type="submit" id="save-button">保存配置</button>
+            <button type="button" id="test-button" class="secondary">测试连接</button>
+          </div>
+          <p id="status" class="status" role="status" aria-live="polite"></p>
+        </form>
+      </section>
+    </main>
+    <script type="module" src="./index.js"></script>
+  </body>
+</html>

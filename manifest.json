@@ -1,0 +1,30 @@
+{
+  "manifest_version": 3,
+  "name": "Linux.do GitHub Sync",
+  "version": "0.1.0",
+  "description": "Sync the first post of a linux.do topic to GitHub as Markdown and HTML.",
+  "permissions": ["storage", "activeTab", "scripting", "offscreen"],
+  "host_permissions": [
+    "https://linux.do/*",
+    "https://*.linux.do/*",
+    "https://api.github.com/*",
+    "https://*/*"
+  ],
+  "background": {
+    "service_worker": "background/index.js",
+    "type": "module"
+  },
+  "action": {
+    "default_title": "Linux.do GitHub Sync",
+    "default_popup": "popup/index.html"
+  },
+  "options_page": "options/index.html",
+  "content_scripts": [
+    {
+      "matches": ["https://linux.do/t/*", "https://*.linux.do/t/*"],
+      "js": ["content/index.js"],
+      "css": ["content/style.css"],
+      "run_at": "document_idle"
+    }
+  ]
+}

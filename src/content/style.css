@@ -1,0 +1,35 @@
+.linuxdo-sync-fab {
+  align-items: center;
+  background: linear-gradient(135deg, #1768ff, #0f4bd8);
+  border: none;
+  border-radius: 999px;
+  box-shadow: 0 12px 32px rgba(23, 104, 255, 0.28);
+  color: #fff;
+  cursor: pointer;
+  display: inline-flex;
+  font: 600 14px/1 "Segoe UI", sans-serif;
+  gap: 8px;
+  padding: 12px 18px;
+}
+
+.linuxdo-sync-fab:hover {
+  filter: brightness(1.03);
+}
+
+.linuxdo-sync-status {
+  color: #5b6470;
+  font: 500 13px/1.4 "Segoe UI", sans-serif;
+  margin-top: 8px;
+}
+
+.linuxdo-sync-status.success {
+  color: #0f7b37;
+}
+
+.linuxdo-sync-status.error {
+  color: #b42318;
+}
+
+.linuxdo-sync-wrap {
+  margin: 18px 0 22px;
+}
