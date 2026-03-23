@@ -62,7 +62,7 @@ export async function mirrorAssets(
   fetchImpl: typeof fetch,
   imageUrls: string[],
   rootDir: string,
-  topicId: number
+  folderName: string
 ): Promise<MirroredAsset[]> {
   const mirroredAssets: MirroredAsset[] = [];
 
@@ -72,8 +72,8 @@ export async function mirrorAssets(
 
     mirroredAssets.push({
       originalUrl: imageUrl,
-      relativePath: getAssetPath(rootDir, topicId, index + 1, extension).replace(
-        `${rootDir}/${topicId}/`,
+      relativePath: getAssetPath(rootDir, folderName, index + 1, extension).replace(
+        `${rootDir}/${folderName}/`,
         ""
       ),
       bytes: downloaded.bytes,

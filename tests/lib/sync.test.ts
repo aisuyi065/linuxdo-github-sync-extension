@@ -91,7 +91,7 @@ describe("syncTopicFromUrl", () => {
       renderTopicOutputs: vi.fn(async (input) => {
         sequence.push("render");
         expect(input.htmlSnapshotUrl).toBe(
-          "https://aisuyi.github.io/linuxdo-sync/posts/1783491/index.html"
+          "https://aisuyi.github.io/linuxdo-sync/posts/Topic%20title/index.html"
         );
         return {
           markdown: "# Topic title",
@@ -102,9 +102,10 @@ describe("syncTopicFromUrl", () => {
         sequence.push("commit");
         expect(message).toBe("sync linux.do topic 1783491: Topic title");
         expect(files.map((file: { path: string }) => file.path)).toEqual([
-          "posts/1783491/index.md",
-          "posts/1783491/index.html",
-          "posts/1783491/assets/001.png"
+          "posts/Topic title/index.md",
+          "posts/.topic-index/1783491.json",
+          "posts/Topic title/index.html",
+          "posts/Topic title/assets/001.png"
         ]);
         return "commit-sha";
       })
@@ -112,9 +113,9 @@ describe("syncTopicFromUrl", () => {
 
     expect(result).toEqual({
       status: "success",
-      message: "同步成功：posts/1783491"
+      message: "同步成功：posts/Topic title"
     });
-    expect(sequence).toEqual(["check", "analyze", "mirror", "render", "commit"]);
+    expect(sequence).toEqual(["check", "check", "analyze", "mirror", "render", "commit"]);
   });
 
   it("maps asset download failures to readable errors", async () => {

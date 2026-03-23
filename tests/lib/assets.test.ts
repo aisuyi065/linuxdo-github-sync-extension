@@ -53,7 +53,7 @@ describe("asset helpers", () => {
         fetchImpl,
         ["https://cdn.example.com/one.png", "https://cdn.example.com/two.webp"],
         "posts",
-        1783491
+        "帖子标题"
       )
     ).resolves.toEqual([
       {

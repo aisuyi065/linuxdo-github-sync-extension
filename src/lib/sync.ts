@@ -7,7 +7,15 @@ import {
 } from "./github";
 import { fetchFirstPostTopicData, parseTopicUrl } from "./linuxdo";
 import { analyzeTopicHtml, renderTopicOutputs } from "./offscreen-client";
-import { getAssetPath, getHtmlPath, getMarkdownPath, getTopicDirectory } from "./paths";
+import {
+  getAssetPath,
+  getHtmlPath,
+  getLegacyMarkdownPath,
+  getMarkdownPath,
+  getTopicDirectory,
+  getTopicIndexPath,
+  sanitizeTopicFolderName
+} from "./paths";
 import { sanitizeSettings, validateGitHubSettings, type SettingsValidationResult } from "./storage";
 import type { SyncResult } from "./types";
 
@@ -42,12 +50,20 @@ function buildHtmlSnapshotUrl(pagesBaseUrl: string, htmlPath: string): string | 
     return undefined;
   }
 
-  return `${trimmed}/${htmlPath}`;
+  const encodedPath = htmlPath
+    .split("/")
+    .map((segment) => encodeURIComponent(segment))
+    .join("/");
+
+  return `${trimmed}/${encodedPath}`;
 }
 
 function buildTopicFiles(input: {
   topicId: number;
   rootDir: string;
+  folderName: string;
+  title: string;
+  topicUrl: string;
   markdown: string;
   html: string;
   mirroredAssets: Array<{ relativePath: string; bytes: Uint8Array }>;
@@ -55,14 +71,29 @@ function buildTopicFiles(input: {
 }): GitHubFileToCommit[] {
   const files: GitHubFileToCommit[] = [
     {
-      path: getMarkdownPath(input.rootDir, input.topicId),
+      path: getMarkdownPath(input.rootDir, input.folderName),
       bytes: new TextEncoder().encode(input.markdown)
+    },
+    {
+      path: getTopicIndexPath(input.rootDir, input.topicId),
+      bytes: new TextEncoder().encode(
+        JSON.stringify(
+          {
+            topicId: input.topicId,
+            title: input.title,
+            topicUrl: input.topicUrl,
+            folderName: input.folderName
+          },
+          null,
+          2
+        )
+      )
     }
   ];
 
   if (input.enableHtmlSnapshot) {
     files.push({
-      path: getHtmlPath(input.rootDir, input.topicId),
+      path: getHtmlPath(input.rootDir, input.folderName),
       bytes: new TextEncoder().encode(input.html)
     });
   }
@@ -70,7 +101,7 @@ function buildTopicFiles(input: {
   for (const [index, asset] of input.mirroredAssets.entries()) {
     const extension = asset.relativePath.split(".").pop() ?? "bin";
     files.push({
-      path: getAssetPath(input.rootDir, input.topicId, index + 1, extension),
+      path: getAssetPath(input.rootDir, input.folderName, index + 1, extension),
       bytes: asset.bytes
     });
   }
@@ -144,11 +175,17 @@ export async function syncTopicFromUrl(
   }
 
   const repoConfig = toRepoConfig(settings);
-  const markdownPath = getMarkdownPath(settings.rootDir, parsedTopic.topicId);
 
   try {
-    const alreadyExists = await deps.checkFileExists(deps.fetchImpl, repoConfig, markdownPath);
-    if (alreadyExists) {
+    const indexPath = getTopicIndexPath(settings.rootDir, parsedTopic.topicId);
+    const topicIndexExists = await deps.checkFileExists(deps.fetchImpl, repoConfig, indexPath);
+    const legacyMarkdownExists = await deps.checkFileExists(
+      deps.fetchImpl,
+      repoConfig,
+      getLegacyMarkdownPath(settings.rootDir, parsedTopic.topicId)
+    );
+
+    if (topicIndexExists || legacyMarkdownExists) {
       return {
         status: "duplicate",
         message: "该帖子已同步"
@@ -156,15 +193,16 @@ export async function syncTopicFromUrl(
     }
 
     const topicData = await fetchFirstPostTopicData(deps.fetchImpl, parsedTopic);
+    const folderName = sanitizeTopicFolderName(topicData.title, topicData.topicId);
     const analyzed = await deps.analyzeTopicHtml(topicData.cookedHtml);
     const mirroredAssets = await deps.mirrorAssets(
       deps.fetchImpl,
       analyzed.imageUrls,
       settings.rootDir,
-      topicData.topicId
+      folderName
     );
 
-    const htmlPath = getHtmlPath(settings.rootDir, topicData.topicId);
+    const htmlPath = getHtmlPath(settings.rootDir, folderName);
     const rendered = await deps.renderTopicOutputs({
       title: topicData.title,
       author: topicData.author,
@@ -183,6 +221,9 @@ export async function syncTopicFromUrl(
     const files = buildTopicFiles({
       topicId: topicData.topicId,
       rootDir: settings.rootDir,
+      folderName,
+      title: topicData.title,
+      topicUrl: topicData.topicUrl,
       markdown: rendered.markdown,
       html: rendered.html,
       mirroredAssets,
@@ -198,7 +239,7 @@ export async function syncTopicFromUrl(
 
     return {
       status: "success",
-      message: `同步成功：${getTopicDirectory(settings.rootDir, topicData.topicId)}`
+      message: `同步成功：${getTopicDirectory(settings.rootDir, folderName)}`
     };
   } catch (error) {
     return mapSyncError(error);
