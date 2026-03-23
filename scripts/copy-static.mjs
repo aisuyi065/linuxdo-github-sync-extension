@@ -9,6 +9,7 @@ const distDir = path.join(rootDir, "dist");
 
 const staticFiles = [
   "manifest.json",
+  "src/content/style.css",
   "src/popup/index.html",
   "src/popup/style.css",
   "src/options/index.html",
